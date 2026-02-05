@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Leaf Disease Detection</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80");
+  background-size:cover;
+  text-align:center;
+  color:white;
+}
+
+.card{
+  margin-top:120px;
+  background:rgba(0,0,0,0.55);
+  width:520px;
+  margin-left:auto;
+  margin-right:auto;
+  padding:30px;
+  border-radius:18px;
+  backdrop-filter: blur(8px);
+}
+
+input, select {
+  margin: 12px 0;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  width: 90%;
+}
+
+button {
+  width:90%;
+  padding:12px;
+  margin:10px 0;
+  font-size:16px;
+  background:#2ecc71;
+  color:white;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+video, canvas, img {
+  width: 90%;
+  border-radius: 12px;
+  margin-top: 10px;
+  display: none;
+}
+
+#result {
+  margin-top: 15px;
+  font-size: 18px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌾 Smart Leaf Disease Detection</h1>
+<p>AI trained only on <b>Tomato, Potato, and Pepper leaves</b></p>
+
+<div class="card">
+
+<h3>Step 1 — Choose Input</h3>
+
+<select id="inputMethod" onchange="toggleInput()">
+  <option value="upload">Upload Image</option>
+  <option value="camera">Use Camera</option>
+</select>
+
+<!-- UPLOAD SECTION -->
+<div id="uploadSection">
+  <input type="file" id="leafImage" accept="image/*">
+  <img id="preview">
+</div>
+
+<!-- CAMERA SECTION -->
+<div id="cameraSection" style="display:none;">
+  <video id="cameraFeed" autoplay></video>
+  <button onclick="startCamera()">📷 Start Camera</button>
+  <button onclick="capturePhoto()">📸 Capture Photo</button>
+  <canvas id="canvas"></canvas>
+  <img id="capturedPreview">
+</div>
+
+<h3>Step 2 — Select Crop</h3>
+<select id="crop">
+  <option value="">-- Select Crop --</option>
+  <option value="Tomato">Tomato</option>
+  <option value="Potato">Potato</option>
+  <option value="Pepper">Pepper</option>
+  <option value="Other">Other Plant</option>
+</select>
+
+<button onclick="checkDisease()">Check Disease</button>
+
+<p id="result"></p>
+
+</div>
+
+<script>
+let capturedImage = null;
+
+function toggleInput() {
+  const method = document.getElementById("inputMethod").value;
+  document.getElementById("uploadSection").style.display =
+    method === "upload" ? "block" : "none";
+  document.getElementById("cameraSection").style.display =
+    method === "camera" ? "block" : "none";
+}
+
+async function startCamera() {
+  const video = document.getElementById("cameraFeed");
+  video.style.display = "block";
+  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+  video.srcObject = stream;
+}
+
+function capturePhoto() {
+  const video = document.getElementById("cameraFeed");
+  const canvas = document.getElementById("canvas");
+  const preview = document.getElementById("capturedPreview");
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0);
+
+  capturedImage = canvas.toDataURL("image/png");
+  preview.src = capturedImage;
+  preview.style.display = "block";
+
+  document.getElementById("result").innerHTML = "📸 Photo captured!";
+}
+
+document.getElementById("leafImage").addEventListener("change", function(e){
+  const reader = new FileReader();
+  reader.onload = function(){
+    const img = document.getElementById("preview");
+    img.src = reader.result;
+    img.style.display = "block";
+  };
+  reader.readAsDataURL(e.target.files[0]);
+});
+
+async function checkDisease() {
+
+  const method = document.getElementById("inputMethod").value;
+  const crop = document.getElementById("crop").value;
+  const resultText = document.getElementById("result");
+
+  if (!crop) {
+    resultText.innerHTML = "⚠️ Please select a crop.";
+    return;
+  }
+
+  if (crop === "Other") {
+    resultText.innerHTML =
+      "⚠️ Trained only for Tomato, Potato, and Pepper. Prediction stopped.";
+    return;
+  }
+
+  let formData = new FormData();
+
+  if (method === "upload") {
+    const fileInput = document.getElementById("leafImage");
+    if (!fileInput.files[0]) {
+      resultText.innerHTML = "⚠️ Please upload an image first.";
+      return;
+    }
+    formData.append("image", fileInput.files[0]);
+
+  } else {
+    if (!capturedImage) {
+      resultText.innerHTML = "⚠️ Please capture a photo first.";
+      return;
+    }
+    const blob = await fetch(capturedImage).then(r => r.blob());
+    formData.append("image", blob, "captured.png");
+  }
+
+  resultText.innerHTML = "Analyzing... ⏳";
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/predict", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (data.error) {
+      resultText.innerHTML = "❌ " + data.error;
+    } else {
+      let status =
+        data.prediction.toLowerCase().includes("healthy")
+          ? "🌿 HEALTHY"
+          : "⚠️ DISEASED";
+
+      resultText.innerHTML =
+        "<b>Prediction:</b> " + data.prediction +
+        "<br><b>Status:</b> " + status +
+        "<br><b>Confidence:</b> " + data.confidence + "%";
+    }
+
+  } catch (err) {
+    resultText.innerHTML =
+      "❌ Cannot reach server. Run: python server.py";
+  }
+}
+</script>
+
+</body>
+</html>

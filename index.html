@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Crop Health System</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80");
+  background-size:cover;
+  text-align:center;
+  color:white;
+}
+
+.card{
+  margin-top:120px;
+  background:rgba(0,0,0,0.55);
+  width:420px;
+  margin-left:auto;
+  margin-right:auto;
+  padding:30px;
+  border-radius:18px;
+  backdrop-filter: blur(8px);
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  font-size:16px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.btn1{ background:#2ecc71; color:white;}
+.btn2{ background:#3498db; color:white;}
+</style>
+</head>
+
+<body>
+
+<h1>🌾 Smart Crop Health & Disease System</h1>
+
+<div class="card">
+<h3>Choose an option</h3>
+
+<button class="btn1"
+onclick="window.open('https://summer-sector-431905-c5.projects.earthengine.app/view/crop-health-checker','_blank')">
+✅ Check Field Health (Satellite NDVI)
+</button>
+
+<button class="btn2"
+onclick="window.open('leafindex.html','_blank')">
+🔬 Check Leaf Disease (AI Prediction)
+</button>
+</div>
+
+</body>
+</html>
