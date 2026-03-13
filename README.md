@@ -1,4 +1,4 @@
-# AI Driven Crop Pest and Disease Detection
+#AI-Driven Pest and Disease Detection in Crops Using Remote Sensing and Deep Learning for Rural Farmers
 
 This project detects crop pests and diseases using
 Remote Sensing and Deep Learning.
