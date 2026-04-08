@@ -1,62 +1,126 @@
 <!DOCTYPE html>
-<html>
+
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Smart Leaf Disease Detection</title>
 
 <style>
-body{
+*{
   margin:0;
-  font-family:Arial;
-  background:url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80");
-  background-size:cover;
-  text-align:center;
-  color:white;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
 }
 
+/* BACKGROUND SAME AS ALL PAGES */
+body{
+  min-height:100vh;
+  background:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.7)),
+             url("https://images.unsplash.com/photo-1500382017468-9049fed747ef")
+             no-repeat center/cover;
+  color:white;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* HEADER */
+h1{
+  margin-top:30px;
+}
+
+p{
+  color:#ccc;
+  margin-bottom:10px;
+}
+
+/* CARD */
 .card{
-  margin-top:120px;
-  background:rgba(0,0,0,0.55);
-  width:520px;
-  margin-left:auto;
-  margin-right:auto;
-  padding:30px;
-  border-radius:18px;
-  backdrop-filter: blur(8px);
+  margin-top:20px;
+  width:100%;
+  max-width:420px;
+  padding:25px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(20px);
+  box-shadow:0 8px 30px rgba(0,0,0,0.5);
+  text-align:center;
+
+  max-height:85vh;
+  overflow-y:auto;
 }
 
-input, select {
-  margin: 12px 0;
-  padding: 10px;
-  border-radius: 8px;
-  border: none;
-  width: 90%;
-}
-
-button {
-  width:90%;
-  padding:12px;
+/* INPUT + SELECT */
+input,select{
+  width:100%;
+  padding:14px;
   margin:10px 0;
-  font-size:16px;
-  background:#2ecc71;
+  border-radius:10px;
+  border:none;
+  outline:none;
+  background:rgba(255,255,255,0.15);
   color:white;
+  font-size:15px;
+}
+
+/* FIX DROPDOWN WHITE ISSUE */
+select{
+  appearance:none;
+  -webkit-appearance:none;
+  -moz-appearance:none;
+}
+
+select option{
+  background:#2c2c2c;
+  color:white;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:14px;
+  margin:10px 0;
   border:none;
   border-radius:10px;
+  background:linear-gradient(45deg,#00c853,#64dd17);
+  color:white;
+  font-size:16px;
   cursor:pointer;
+  transition:0.3s;
 }
 
-video, canvas, img {
-  width: 90%;
-  border-radius: 12px;
-  margin-top: 10px;
-  display: none;
+button:hover{
+  transform:scale(1.05);
 }
 
-#result {
-  margin-top: 15px;
-  font-size: 18px;
-  font-weight: bold;
+/* IMAGE FIX */
+video, canvas, img{
+  width:100%;
+  max-height:220px;
+  object-fit:contain;
+  border-radius:12px;
+  margin-top:10px;
+  display:none;
+  background:#000;
+}
+
+/* RESULT */
+#result{
+  margin-top:15px;
+  font-size:16px;
+  font-weight:bold;
+}
+
+/* MOBILE */
+@media(max-width:480px){
+  .card{
+    width:90%;
+  }
 }
 </style>
+
 </head>
 
 <body>
@@ -73,13 +137,15 @@ video, canvas, img {
   <option value="camera">Use Camera</option>
 </select>
 
-<!-- UPLOAD SECTION -->
+<!-- UPLOAD -->
+
 <div id="uploadSection">
   <input type="file" id="leafImage" accept="image/*">
   <img id="preview">
 </div>
 
-<!-- CAMERA SECTION -->
+<!-- CAMERA -->
+
 <div id="cameraSection" style="display:none;">
   <video id="cameraFeed" autoplay></video>
   <button onclick="startCamera()">📷 Start Camera</button>
@@ -89,8 +155,9 @@ video, canvas, img {
 </div>
 
 <h3>Step 2 — Select Crop</h3>
+
 <select id="crop">
-  <option value="">-- Select Crop --</option>
+  <option value="">Select Crop</option>
   <option value="Tomato">Tomato</option>
   <option value="Potato">Potato</option>
   <option value="Pepper">Pepper</option>
@@ -104,113 +171,117 @@ video, canvas, img {
 </div>
 
 <script>
-let capturedImage = null;
+let capturedImage=null;
 
-function toggleInput() {
-  const method = document.getElementById("inputMethod").value;
-  document.getElementById("uploadSection").style.display =
-    method === "upload" ? "block" : "none";
-  document.getElementById("cameraSection").style.display =
-    method === "camera" ? "block" : "none";
+/* SWITCH INPUT */
+function toggleInput(){
+  const method=document.getElementById("inputMethod").value;
+
+  document.getElementById("uploadSection").style.display=
+    method==="upload"?"block":"none";
+
+  document.getElementById("cameraSection").style.display=
+    method==="camera"?"block":"none";
 }
 
-async function startCamera() {
-  const video = document.getElementById("cameraFeed");
-  video.style.display = "block";
-  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-  video.srcObject = stream;
+/* CAMERA */
+async function startCamera(){
+  const video=document.getElementById("cameraFeed");
+  video.style.display="block";
+
+  const stream=await navigator.mediaDevices.getUserMedia({video:true});
+  video.srcObject=stream;
 }
 
-function capturePhoto() {
-  const video = document.getElementById("cameraFeed");
-  const canvas = document.getElementById("canvas");
-  const preview = document.getElementById("capturedPreview");
+/* CAPTURE */
+function capturePhoto(){
+  const video=document.getElementById("cameraFeed");
+  const canvas=document.getElementById("canvas");
+  const preview=document.getElementById("capturedPreview");
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(video, 0, 0);
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
 
-  capturedImage = canvas.toDataURL("image/png");
-  preview.src = capturedImage;
-  preview.style.display = "block";
+  const ctx=canvas.getContext("2d");
+  ctx.drawImage(video,0,0);
 
-  document.getElementById("result").innerHTML = "📸 Photo captured!";
+  capturedImage=canvas.toDataURL("image/png");
+
+  preview.src=capturedImage;
+  preview.style.display="block";
+
+  document.getElementById("result").innerHTML="📸 Photo captured!";
 }
 
-document.getElementById("leafImage").addEventListener("change", function(e){
-  const reader = new FileReader();
-  reader.onload = function(){
-    const img = document.getElementById("preview");
-    img.src = reader.result;
-    img.style.display = "block";
+/* IMAGE PREVIEW */
+document.getElementById("leafImage").addEventListener("change",function(e){
+  const reader=new FileReader();
+  reader.onload=function(){
+    const img=document.getElementById("preview");
+    img.src=reader.result;
+    img.style.display="block";
   };
   reader.readAsDataURL(e.target.files[0]);
 });
 
-async function checkDisease() {
+/* PREDICTION */
+async function checkDisease(){
 
-  const method = document.getElementById("inputMethod").value;
-  const crop = document.getElementById("crop").value;
-  const resultText = document.getElementById("result");
+  const method=document.getElementById("inputMethod").value;
+  const crop=document.getElementById("crop").value;
+  const resultText=document.getElementById("result");
 
-  if (!crop) {
-    resultText.innerHTML = "⚠️ Please select a crop.";
+  if(!crop){
+    resultText.innerHTML="⚠️ Please select a crop.";
     return;
   }
 
-  if (crop === "Other") {
-    resultText.innerHTML =
-      "⚠️ Trained only for Tomato, Potato, and Pepper. Prediction stopped.";
+  if(crop==="Other"){
+    resultText.innerHTML=
+      "⚠️ Trained only for Tomato, Potato, and Pepper.";
     return;
   }
 
-  let formData = new FormData();
+  let formData=new FormData();
 
-  if (method === "upload") {
-    const fileInput = document.getElementById("leafImage");
-    if (!fileInput.files[0]) {
-      resultText.innerHTML = "⚠️ Please upload an image first.";
+  if(method==="upload"){
+    const file=document.getElementById("leafImage").files[0];
+    if(!file){
+      resultText.innerHTML="⚠️ Please upload image first.";
       return;
     }
-    formData.append("image", fileInput.files[0]);
-
-  } else {
-    if (!capturedImage) {
-      resultText.innerHTML = "⚠️ Please capture a photo first.";
+    formData.append("image",file);
+  }else{
+    if(!capturedImage){
+      resultText.innerHTML="⚠️ Capture image first.";
       return;
     }
-    const blob = await fetch(capturedImage).then(r => r.blob());
-    formData.append("image", blob, "captured.png");
+    const blob=await fetch(capturedImage).then(r=>r.blob());
+    formData.append("image",blob,"capture.png");
   }
 
-  resultText.innerHTML = "Analyzing... ⏳";
+  resultText.innerHTML="Analyzing... ⏳";
 
-  try {
-    const response = await fetch("http://127.0.0.1:5000/predict", {
-      method: "POST",
-      body: formData
+  try{
+    const response = await fetch("/predict", {
+      method:"POST",
+      body:formData
     });
 
-    const data = await response.json();
+    const data=await response.json();
 
-    if (data.error) {
-      resultText.innerHTML = "❌ " + data.error;
-    } else {
-      let status =
-        data.prediction.toLowerCase().includes("healthy")
-          ? "🌿 HEALTHY"
-          : "⚠️ DISEASED";
+    let status =
+      data.prediction.toLowerCase().includes("healthy")
+      ? "🌿 HEALTHY"
+      : "⚠️ DISEASED";
 
-      resultText.innerHTML =
-        "<b>Prediction:</b> " + data.prediction +
-        "<br><b>Status:</b> " + status +
-        "<br><b>Confidence:</b> " + data.confidence + "%";
-    }
+    resultText.innerHTML=
+      "<b>Prediction:</b> "+data.prediction+
+      "<br><b>Status:</b> "+status+
+      "<br><b>Confidence:</b> "+data.confidence+"%";
 
-  } catch (err) {
-    resultText.innerHTML =
-      "❌ Cannot reach server. Run: python server.py";
+  }catch{
+    resultText.innerHTML="❌ Server not running";
   }
 }
 </script>

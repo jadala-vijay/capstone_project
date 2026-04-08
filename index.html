@@ -1,60 +1,147 @@
 <!DOCTYPE html>
-<html>
+
+<html lang="en">
 <head>
-<title>Smart Crop Health System</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - Smart Crop System</title>
+
 <style>
-body{
-  margin:0;
-  font-family:Arial;
-  background:url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80");
-  background-size:cover;
-  text-align:center;
-  color:white;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
 }
 
-.card{
-  margin-top:120px;
-  background:rgba(0,0,0,0.55);
-  width:420px;
-  margin-left:auto;
-  margin-right:auto;
-  padding:30px;
-  border-radius:18px;
-  backdrop-filter: blur(8px);
+/* SAME BACKGROUND AS LOGIN */
+body {
+  min-height: 100vh;
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)),
+              url("https://images.unsplash.com/photo-1500382017468-9049fed747ef") no-repeat center/cover;
+  color: white;
 }
 
-button{
-  width:100%;
-  padding:12px;
-  margin:10px 0;
-  font-size:16px;
-  border:none;
-  border-radius:10px;
-  cursor:pointer;
+/* NAVBAR */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
 }
 
-.btn1{ background:#2ecc71; color:white;}
-.btn2{ background:#3498db; color:white;}
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile img {
+  width: 40px;
+  border-radius: 50%;
+}
+
+/* CENTER */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 80vh;
+  padding: 20px;
+}
+
+/* SAME CARD STYLE */
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  text-align: center;
+}
+
+/* TEXT */
+.card h2 {
+  margin-bottom: 20px;
+}
+
+/* SAME BUTTON STYLE */
+button {
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  background: linear-gradient(45deg, #00c853, #64dd17);
+  color: white;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .navbar {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .container {
+    height: auto;
+  }
+}
 </style>
+
 </head>
 
 <body>
 
-<h1>🌾 Smart Crop Health & Disease System</h1>
+<!-- NAVBAR -->
 
-<div class="card">
-<h3>Choose an option</h3>
+<div class="navbar">
+  <div class="logo">🌾 Smart Crop System</div>
 
-<button class="btn1"
-onclick="window.open('https://summer-sector-431905-c5.projects.earthengine.app/view/crop-health-checker','_blank')">
-✅ Check Field Health (Satellite NDVI)
-</button>
-
-<button class="btn2"
-onclick="window.open('leafindex.html','_blank')">
-🔬 Check Leaf Disease (AI Prediction)
-</button>
+  <div class="profile">
+    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+    <span id="username">Farmer</span>
+  </div>
 </div>
+
+<!-- MAIN -->
+
+<div class="container">
+  <div class="card">
+
+```
+<h2>Choose an option</h2>
+
+<button onclick="window.open('https://summer-sector-431905-c5.projects.earthengine.app/view/crop-health-checker','_blank')">
+  🌍 Check Field Health (Satellite NDVI)
+</button>
+
+<button onclick="window.location.href='leafindex.html'">
+  🧠 Check Leaf Disease (AI Prediction)
+</button>
+```
+
+  </div>
+</div>
+
+<script>
+document.getElementById("username").innerText =
+  localStorage.getItem("user") || "Farmer";
+</script>
 
 </body>
 </html>

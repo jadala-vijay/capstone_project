@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)),
+              url("https://images.unsplash.com/photo-1500382017468-9049fed747ef") no-repeat center/cover;
+}
+
+.container {
+  width: 100%;
+  max-width: 400px;
+  padding: 30px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  text-align: center;
+  color: white;
+}
+
+h2 {
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #ccc;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 16px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-size: 16px;
+}
+
+input::placeholder {
+  color: #ddd;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(45deg, #00c853, #64dd17);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+p {
+  margin-top: 10px;
+}
+
+a {
+  color: #76ff03;
+  text-decoration: none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+  <h2>🌾 Smart Crop System</h2>
+  <div class="subtitle">Login to your account</div>
+
+  <!-- ✅ FIXED ID -->
+  <input type="text" id="email" placeholder="Email" autocomplete="off">
+  <input type="password" id="password" placeholder="Password" autocomplete="new-password">
+
+  <button onclick="login()">Login</button>
+
+  <p>Don't have account? <a href="/register.html">Register</a></p>
+</div>
+
+<script>
+function login() {
+  fetch("/login", {   // ✅ no need full URL
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
+    })
+  })
+  .then(res => {
+    if (!res.ok) {
+      return res.json().then(err => { throw err; });
+    }
+    return res.json();
+  })
+  .then(data => {
+    alert("Login successful");
+
+    localStorage.setItem("user", data.name);
+
+    window.location.href = "/index.html";
+  })
+  .catch(err => {
+    alert(err.error || "Login failed ❌");
+  });
+}
+</script>
+
+</body>
+</html>
